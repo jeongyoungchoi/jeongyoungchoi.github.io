@@ -6,6 +6,16 @@
         return fetch(DATA_BASE + name).then(function (res) { return res.json(); });
     }
 
+    // Publication types shown on tags and filter buttons; untranslated types
+    // fall back to the raw value from research.json.
+    var TYPE_LABELS = {
+        ko: { Journal: "학술지", Dissertation: "학위논문" }
+    };
+
+    function typeLabel(type) {
+        return (TYPE_LABELS[lang] && TYPE_LABELS[lang][type]) || type;
+    }
+
     function el(tag, className, html) {
         var node = document.createElement(tag);
         if (className) node.className = className;
@@ -114,7 +124,7 @@
         }
 
         var tags = el("div", "publication-tags-container");
-        tags.appendChild(el("div", "publication-tag", item.type));
+        tags.appendChild(el("div", "publication-tag", typeLabel(item.type)));
         (item.keywords || []).forEach(function (keyword) {
             tags.appendChild(el("div", "publication-tag", keyword));
         });
@@ -134,8 +144,107 @@
     function renderPublications(container, research, authors, featuredOnly) {
         research.forEach(function (item) {
             if (featuredOnly && !item.featured) return;
-            container.appendChild(publicationCard(item, authors));
+            var card = publicationCard(item, authors);
+            card._item = item;
+            container.appendChild(card);
         });
+    }
+
+    // Lowercase and strip accents so "zurich" matches "Zürich".
+    function normalize(text) {
+        return String(text).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    }
+
+    function searchText(item, authors) {
+        var div = document.createElement("div");
+        div.innerHTML = (item.detail && item.detail[lang]) || "";
+        return normalize([
+            item.title,
+            item.authors.map(function (a) { return (authors[a] && authors[a].name) || a; }).join(" "),
+            (item.keywords || []).join(" "),
+            item.type, typeLabel(item.type),
+            item.journal || "", item.publisher || "", item.year || "",
+            div.textContent
+        ].join(" "));
+    }
+
+    var SEARCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+
+    // Search box + type filter buttons above the full publication list.
+    function setupPublicationControls(container, research, authors) {
+        var ko = lang === "ko";
+        var cards = Array.prototype.slice.call(container.querySelectorAll(".publication-card"));
+        cards.forEach(function (card) { card._search = searchText(card._item, authors); });
+
+        var types = [];
+        research.forEach(function (item) {
+            if (types.indexOf(item.type) === -1) types.push(item.type);
+        });
+
+        var controls = el("div", "pub-controls");
+        controls.setAttribute("role", "search");
+
+        var searchLabel = el("label", "pub-search", SEARCH_ICON);
+        var input = document.createElement("input");
+        input.type = "search";
+        input.placeholder = ko ? "제목, 저자, 키워드 검색" : "Search title, author, keyword…";
+        input.setAttribute("aria-label", ko ? "논문 검색" : "Search publications");
+        searchLabel.appendChild(input);
+        controls.appendChild(searchLabel);
+
+        var filters = el("div", "pub-filters");
+        filters.setAttribute("role", "group");
+        filters.setAttribute("aria-label", ko ? "유형별 필터" : "Filter by type");
+        [""].concat(types).forEach(function (type) {
+            var count = type ? research.filter(function (i) { return i.type === type; }).length : research.length;
+            var label = type ? typeLabel(type) : (ko ? "전체" : "All");
+            var btn = el("button", "pub-filter", label + ' <span class="pub-filter-count">' + count + "</span>");
+            btn.type = "button";
+            btn.dataset.type = type;
+            btn.setAttribute("aria-pressed", type === "" ? "true" : "false");
+            filters.appendChild(btn);
+        });
+        controls.appendChild(filters);
+
+        var status = el("p", "pub-status");
+        status.setAttribute("aria-live", "polite");
+        controls.appendChild(status);
+
+        var empty = el("p", "pub-empty", ko ? "검색 결과가 없습니다." : "No publications match your search.");
+        empty.hidden = true;
+
+        container.parentNode.insertBefore(controls, container);
+        container.parentNode.insertBefore(empty, container.nextSibling);
+
+        var activeType = "";
+
+        function apply() {
+            var terms = normalize(input.value).split(/\s+/).filter(Boolean);
+            var shown = 0;
+            cards.forEach(function (card) {
+                var match = (!activeType || card._item.type === activeType) &&
+                    terms.every(function (t) { return card._search.indexOf(t) !== -1; });
+                card.hidden = !match;
+                if (match) shown++;
+            });
+            empty.hidden = shown > 0;
+            status.textContent = ko
+                ? "논문 " + shown + "편"
+                : shown + (shown === 1 ? " publication" : " publications");
+        }
+
+        input.addEventListener("input", apply);
+        filters.addEventListener("click", function (event) {
+            var btn = event.target.closest(".pub-filter");
+            if (!btn) return;
+            activeType = btn.dataset.type;
+            filters.querySelectorAll(".pub-filter").forEach(function (b) {
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            apply();
+        });
+
+        apply();
     }
 
     async function init() {
@@ -161,6 +270,7 @@
             var research = await fetchJSON("research.json");
             if (pubContainer) {
                 renderPublications(pubContainer, research, authors, false);
+                setupPublicationControls(pubContainer, research, authors);
                 if (window.Reveal) window.Reveal.watch(pubContainer.querySelectorAll(".publication-card"));
             }
             if (featuredContainer) {

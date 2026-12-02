@@ -109,5 +109,39 @@ document.addEventListener("DOMContentLoaded", function () {
     // --- Reveal static cards present at load (contact page) ---
     // Cards rendered dynamically by render.js call Reveal.watch() themselves
     // once they're injected.
-    window.Reveal.watch(document.querySelectorAll(".contact-card"));
+    window.Reveal.watch(document.querySelectorAll(".biz-card"));
+
+    // --- Business card (contact page): flip front/back ---
+    // The hidden face is made inert so its links can't be tabbed to.
+    var bizCard = document.getElementById("biz-card");
+    var flipBtn = document.getElementById("biz-flip");
+    if (bizCard && flipBtn) {
+        var front = bizCard.querySelector(".biz-front");
+        var back = bizCard.querySelector(".biz-back");
+        var setFlipped = function (flipped) {
+            bizCard.classList.toggle("is-flipped", flipped);
+            flipBtn.setAttribute("aria-pressed", flipped ? "true" : "false");
+            front.inert = flipped;
+            back.inert = !flipped;
+            front.setAttribute("aria-hidden", flipped ? "true" : "false");
+            back.setAttribute("aria-hidden", flipped ? "false" : "true");
+        };
+        setFlipped(false);
+        flipBtn.addEventListener("click", function () {
+            setFlipped(!bizCard.classList.contains("is-flipped"));
+        });
+    }
+
+    // --- Copy-to-clipboard buttons (data-copy="text") ---
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        var label = btn.querySelector("span") || btn;
+        var original = label.textContent;
+        btn.addEventListener("click", function () {
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(btn.getAttribute("data-copy")).then(function () {
+                label.textContent = btn.getAttribute("data-copied-label") || "Copied!";
+                setTimeout(function () { label.textContent = original; }, 1600);
+            });
+        });
+    });
 });

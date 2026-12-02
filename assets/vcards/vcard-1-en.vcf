@@ -1,8 +1,8 @@
 BEGIN:VCARD
 VERSION:2.1
-N;Choi;Jeong Young;;;
-FN;Jeong Young Choi
-GENDER;M
+N:Choi;Jeong Young;;;
+FN:Jeong Young Choi
+GENDER:M
 EMAIL;TYPE=work:jechoi@ethz.ch
 KIND:individual
 PHOTO;ENCODING=BASE64;TYPE=JPEG:
