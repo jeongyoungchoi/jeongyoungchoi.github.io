@@ -6,23 +6,25 @@ html {
     scroll-behavior: smooth;
 }
 
-:root {
-    /* Dark mode is the default fallback (matches the anti-flash inline script) */
-    --background: #0a1628;
-    --background-alt: #101f38;
-    --foreground: #eef3fb;
-    --accent: #5B9BE0;
-    --accent-2: #7ec8ff;
-    --accent-soft: rgba(91, 155, 224, 0.18);
-    --card-bg: #132540;
-    --card-border: rgba(126, 178, 255, 0.18);
-    --card-hover: #1a2f4f;
-    --text-main: #eef3fb;
-    --text-sub: #96a8c6;
-    --shadow: rgba(2, 6, 16, 0.55);
-    --glow-1: rgba(70, 140, 224, 0.42);
-    --glow-2: rgba(94, 199, 255, 0.22);
+/* Dark mode is the default (matches layout.js when no theme is saved):
+   near-black surfaces, neutral grays, blue kept for links and active states. */
+:root,
+.dark-mode {
+    --background: #0b0b0c;
+    --foreground: #ececee;
+    --accent: #5b9be0;
+    --accent-2: #5b9be0;
+    --accent-soft: rgba(91, 155, 224, 0.12);
+    --card-bg: #151517;
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-hover: #1c1c1f;
+    --text-main: #ececee;
+    --text-sub: #9b9ba3;
+    --shadow: rgba(0, 0, 0, 0.6);
+    --glow-1: rgba(0, 0, 0, 0.55);
+}
 
+:root {
     --radius-lg: 16px;
     --radius-md: 10px;
     --radius-sm: 6px;
@@ -36,7 +38,6 @@ html {
 
 .light-mode {
     --background: #f5f8fc;
-    --background-alt: #ffffff;
     --foreground: #10151f;
     --accent: #215CAF;
     --accent-2: #4f9bdb;
@@ -48,24 +49,6 @@ html {
     --text-sub: #5c6579;
     --shadow: rgba(17, 33, 61, 0.1);
     --glow-1: rgba(33, 92, 175, 0.07);
-    --glow-2: rgba(79, 155, 219, 0.06);
-}
-
-.dark-mode {
-    --background: #0a1628;
-    --background-alt: #101f38;
-    --foreground: #eef3fb;
-    --accent: #5B9BE0;
-    --accent-2: #7ec8ff;
-    --accent-soft: rgba(91, 155, 224, 0.18);
-    --card-bg: #132540;
-    --card-border: rgba(126, 178, 255, 0.18);
-    --card-hover: #1a2f4f;
-    --text-main: #eef3fb;
-    --text-sub: #96a8c6;
-    --shadow: rgba(2, 6, 16, 0.55);
-    --glow-1: rgba(70, 140, 224, 0.42);
-    --glow-2: rgba(94, 199, 255, 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,11 +104,6 @@ body {
     line-height: 1.65;
     color: var(--text-main);
     background-color: var(--background);
-    background-image:
-        radial-gradient(ellipse 1100px 680px at 18% 0%, var(--glow-1), transparent 62%),
-        radial-gradient(ellipse 900px 620px at 100% 18%, var(--glow-2), transparent 62%);
-    background-repeat: no-repeat;
-    background-attachment: fixed;
     overflow-y: scroll;
     min-height: 100vh;
     display: flex;
@@ -149,9 +127,7 @@ header {
     align-items: center;
     flex-direction: column;
     gap: 0.6rem;
-    background: color-mix(in srgb, var(--background) 78%, transparent);
-    -webkit-backdrop-filter: saturate(200%) blur(18px);
-    backdrop-filter: saturate(200%) blur(18px);
+    background: var(--background);
     color: var(--foreground);
     padding: 1.1rem 1rem;
     position: sticky;
@@ -162,9 +138,8 @@ header {
 }
 
 header.is-scrolled {
-    border-bottom: 1px solid transparent;
-    border-image: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent) 1;
-    box-shadow: 0 16px 32px -20px var(--glow-1);
+    border-bottom-color: var(--card-border);
+    box-shadow: 0 10px 24px -18px var(--shadow);
 }
 
 header h1 {
@@ -748,73 +723,44 @@ footer .socials img {
 
 /* =========================================================
    Contact: digital business card
-   Two faces stacked in one grid cell; .is-flipped rotates the
-   inner wrapper to show the back. Proportions follow a
-   3.5" x 2" card, but faces may grow taller on narrow screens.
+   Proportions follow a 3.5" x 2" card; it may grow taller on
+   narrow screens so the text never clips.
    ========================================================= */
 .biz-card {
+    position: relative;
     max-width: 520px;
     margin: 1.5rem auto 0;
-    perspective: 1400px;
-    transition: opacity var(--med), transform 320ms var(--spring);
-}
-
-.js-reveal.biz-card { opacity: 0; transform: translateY(14px) scale(0.98); }
-.biz-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
-
-.biz-card-inner {
-    display: grid;
-    transform-style: preserve-3d;
-    transition: transform 700ms var(--ease);
-}
-
-.biz-card.is-flipped .biz-card-inner { transform: rotateY(180deg); }
-
-.biz-face {
-    grid-area: 1 / 1;
     aspect-ratio: 1.75;
-    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 1rem;
     padding: clamp(1.2rem, 1rem + 1.5vw, 1.9rem);
     border-radius: 14px;
+    background: var(--card-bg);
     border: 1px solid var(--card-border);
+    color: var(--text-main);
     /* clip (not hidden) keeps the aspect-ratio box free to grow with content */
     overflow: clip;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    box-shadow:
-        0 1px 2px var(--shadow),
-        0 22px 44px -22px var(--shadow),
-        0 18px 40px -26px var(--glow-1);
-    transition: box-shadow var(--med);
+    box-shadow: 0 1px 2px var(--shadow), 0 22px 44px -22px var(--shadow);
+    transition: opacity var(--med), transform 320ms var(--spring), box-shadow var(--med);
 }
 
-.biz-card:hover .biz-face {
-    box-shadow:
-        0 1px 2px var(--shadow),
-        0 28px 52px -22px var(--shadow),
-        0 22px 48px -22px var(--glow-1);
+.js-reveal.biz-card { opacity: 0; transform: translateY(14px) scale(0.98); }
+.biz-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+
+.biz-card:hover {
+    box-shadow: 0 1px 2px var(--shadow), 0 28px 52px -22px var(--shadow);
 }
 
-/* Front */
-.biz-front {
-    background:
-        radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
-        linear-gradient(135deg, var(--card-bg), color-mix(in srgb, var(--card-bg) 94%, var(--accent)));
-    color: var(--text-main);
-}
-
-.biz-front::before {
+.biz-card::before {
     content: "";
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 5px;
-    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    width: 4px;
+    background: var(--accent);
 }
 
 .biz-top {
@@ -862,8 +808,7 @@ footer .socials img {
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 50%;
-    border: 2px solid var(--card-bg);
-    box-shadow: 0 0 0 2px var(--accent-soft), 0 8px 18px -10px var(--shadow);
+    border: 1px solid var(--card-border);
 }
 
 .biz-details {
@@ -886,55 +831,25 @@ footer .socials img {
 .biz-details svg {
     flex: none;
     margin-top: 0.15rem;
-    color: var(--accent);
+    color: var(--text-sub);
 }
 
 .biz-details a:link,
 .biz-details a:visited { color: var(--text-main); }
 .biz-details a:hover { color: var(--accent); }
 
-/* Back */
-.biz-back {
-    transform: rotateY(180deg);
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: #fff;
-    border-color: transparent;
-    background:
-        radial-gradient(90% 120% at 0% 100%, rgba(255, 255, 255, 0.14), transparent 55%),
-        linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #050b18));
-}
-
-.biz-monogram {
-    font-size: clamp(2.4rem, 2rem + 2vw, 3.2rem);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
-}
-
-.biz-back p { margin: 0; }
-.biz-back-name { font-weight: 600; letter-spacing: 0.04em; }
-.biz-back-url { font-size: 0.85rem; opacity: 0.8; letter-spacing: 0.03em; }
-
-/* Actions under the card */
+/* Download button under the card */
 .biz-actions {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 0.6rem;
     margin-top: 1.25rem;
 }
 
-.biz-btn,
 a.biz-btn:link,
 a.biz-btn:visited {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font: inherit;
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-main);
@@ -942,18 +857,14 @@ a.biz-btn:visited {
     border: 1px solid var(--card-border);
     border-radius: 2rem;
     padding: 0.45rem 1rem;
-    cursor: pointer;
     transition: border-color var(--fast), color var(--fast), transform 220ms var(--spring);
 }
 
-.biz-btn:hover,
 a.biz-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
     transform: translateY(-2px);
 }
-
-.biz-btn svg { color: var(--accent); }
 
 /* =========================================================
    Responsive
