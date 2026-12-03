@@ -15,6 +15,7 @@ html {
     --accent: #5b9be0;
     --accent-2: #8fc4f2;  /* lighter end of the accent gradient, like light mode */
     --accent-soft: rgba(91, 155, 224, 0.12);
+    --highlight: rgba(91, 155, 224, 0.28);
     --card-bg: #151517;
     --card-border: rgba(255, 255, 255, 0.08);
     --card-hover: #1c1c1f;
@@ -42,6 +43,7 @@ html {
     --accent: #215CAF;
     --accent-2: #4f9bdb;
     --accent-soft: rgba(33, 92, 175, 0.08);
+    --highlight: rgba(79, 155, 219, 0.22);
     --card-bg: #ffffff;
     --card-border: rgba(33, 92, 175, 0.12);
     --card-hover: #eef4fc;
@@ -151,14 +153,6 @@ header h1 a {
     display: inline-block;
     margin: 0;
     padding: 0;
-    background: linear-gradient(90deg, var(--text-main), var(--text-main));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    transition: background var(--med);
-}
-
-header h1 a:hover {
     background: linear-gradient(90deg, var(--accent), var(--accent-2));
     background-clip: text;
     -webkit-background-clip: text;
@@ -506,53 +500,10 @@ footer .socials img {
 .js-reveal.publication-card { opacity: 0; transform: translateY(14px) scale(0.98); }
 .publication-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
 
-.abstract-graphic {
-    max-width: 320px;
-    position: relative;
-    height: auto;
-    margin: 12px;
-    background: #fff;
-    border-radius: var(--radius-md);
-    align-self: center;
-    box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-}
-
-.abstract-graphic img {
-    width: 100%;
-    display: block;
-}
-
-[class*="overlay-"] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    color: white;
-    font-size: 1.3rem;
-    font-weight: 600;
-    opacity: 0;
-    user-select: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    z-index: 500;
-    transition: opacity var(--fast);
-}
-
 .publication-card:hover {
     transform: translateY(-3px);
     border-color: var(--accent);
     box-shadow: 0 18px 36px -18px var(--glow-1);
-}
-
-.publication-card:has(h3:hover) .abstract-graphic .overlay-read-paper,
-.publication-card:has(.download-pdf:hover) .abstract-graphic .overlay-download-paper {
-    background: rgba(0, 0, 0, 0.55);
-    opacity: 1;
-    z-index: 700;
 }
 
 .publication-content {
@@ -868,7 +819,6 @@ a.biz-btn:hover {
    Responsive
    ========================================================= */
 @media (max-width: 800px) {
-    .abstract-graphic { display: none; }
 }
 
 @media (max-width: 600px) {
@@ -890,4 +840,42 @@ a.biz-btn:hover {
     max-width: 520px;
     aspect-ratio: 1 / 1;
     margin: 0 auto;
+}
+
+/* Thesis line on the About page education cards: an oval label like the
+   Research page tags, then the title under a translucent highlighter. */
+.education-thesis {
+    line-height: 1.9;
+}
+
+.thesis-tag {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 0.35rem 0.9rem;
+    margin-right: 0.4rem;
+    font-weight: 600;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    border-radius: 2rem;
+    vertical-align: 0.05em;
+    cursor: default;
+    transition: background var(--fast), color var(--fast), transform 220ms var(--spring), box-shadow var(--fast);
+}
+
+/* Same hover as the Research page tags, independent of the card's own hover. */
+.thesis-tag:hover {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -8px var(--glow-1);
+}
+
+.thesis-title {
+    background: var(--highlight);
+    color: var(--text-main);
+    padding: 0.1em 0.25em;
+    border-radius: 0.25em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }

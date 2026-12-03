@@ -44,8 +44,11 @@
                 details.appendChild(el("p", null, entry.details[lang]));
             }
             if (entry.thesis) {
-                var label = lang === "ko" ? "학위논문:" : "Thesis:";
-                details.appendChild(el("p", null, label + " " + entry.thesis));
+                var label = lang === "ko" ? "학위논문" : "Thesis";
+                details.appendChild(el("p", "education-thesis",
+                    '<span class="thesis-tag">' + label + '</span> ' +
+                    '<span class="thesis-title">' + entry.thesis + '</span>'
+                ));
             }
             card.appendChild(details);
             container.appendChild(card);
@@ -85,16 +88,6 @@
     function publicationCard(item, authors) {
         var card = el("div", "publication-card");
         card.id = "research-item-" + item.index;
-
-        if (item.thumbnail) {
-            var readLabel = lang === "ko" ? "논문 읽기" : "Read paper";
-            var dlLabel = lang === "ko" ? "논문 받기" : "Download paper";
-            card.appendChild(el("div", "abstract-graphic",
-                '<img src="' + item.thumbnail + '" alt="Publication ' + item.index + ' Thumbnail">' +
-                '<div class="overlay-read-paper">' + readLabel + '</div>' +
-                '<div class="overlay-download-paper">' + dlLabel + '</div>'
-            ));
-        }
 
         var content = el("div", "publication-content");
         var heading = el("h3", null, item.title);

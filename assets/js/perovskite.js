@@ -18,9 +18,9 @@ import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/control
 
 const DEFAULTS = {
     "a-color": "#22d3ee",    // Cs (cyan)
-    "b-color": "#2f2f33",    // B-site (dark grey)
+    "b-color": "#8e8e94",    // B-site (light grey)
     "x-color": "#5cc45a",    // X-site (green)
-    "octa-color": "#b9bcc2"  // octahedra (light grey, translucent)
+    "octa-color": "#d3d5d9"  // octahedra (light grey, translucent)
 };
 
 class PerovskiteViewer extends HTMLElement {
@@ -66,26 +66,17 @@ class PerovskiteViewer extends HTMLElement {
         // Two passes (back faces, then front faces) so the translucent
         // facets layer cleanly when seen through one another.
         const octaBack = new THREE.MeshPhongMaterial({
-            color: octaColor, flatShading: true, transparent: true, opacity: 0.4,
+            color: octaColor, flatShading: true, transparent: true, opacity: 0.2,
             side: THREE.BackSide, depthWrite: false, shininess: 40
         });
         const octaFront = octaBack.clone();
         octaFront.side = THREE.FrontSide;
-        // Slightly more solid faces on a dark page, so the octahedra still read
-        // as light grey. Follows the site's light-mode / dark-mode class on <html>, live.
-        const applyTheme = () => {
-            const dark = document.documentElement.classList.contains("dark-mode");
-            octaBack.opacity = dark ? 0.45 : 0.4;
-            octaFront.opacity = dark ? 0.62 : 0.55;
-        };
-        applyTheme();
-        this._mo = new MutationObserver(applyTheme);
-        this._mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+        octaFront.opacity = 0.3;
 
         const sphere = new THREE.SphereGeometry(1, 40, 28);
         const atomMat = (c) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: 0.35, metalness: 0.1 });
         // The B-site atoms are drawn after the translucent faces (which don't
-        // write depth) so they stay crisp dark grey, as in the drawing, rather
+        // write depth) so they keep the same crisp grey on light and dark pages, rather
         // than being washed out by the face in front of them.
         const bMat = atomMat(opt("b-color"));
         bMat.transparent = true;
@@ -180,7 +171,6 @@ class PerovskiteViewer extends HTMLElement {
         this._idle();
         this._ro.disconnect();
         this._io.disconnect();
-        this._mo.disconnect();
         this._controls.dispose();
         this._renderer.setAnimationLoop(null);
         this._renderer.dispose();
