@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeong Young Choi | Perovskite (cube file demo)</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/assets/js/layout.js"></script>
+    <script type="module" src="/assets/js/perovskite-cube.js"></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main>
+        <!-- Demo only, not linked from the site. Built from a CP2K cube file
+             (CsPbBr3 nanocrystal, HOMO) via tools/cube_to_web.py. -->
+        <perovskite-cube src="/assets/data/cspbbr3-homo/" label="HOMO"
+            style="width:100%;max-width:560px;aspect-ratio:1/1;height:auto;margin:0 auto"></perovskite-cube>
+    </main>
+    <site-footer></site-footer>
+    <script src="/assets/js/main.js" defer></script>
+</body>
+</html>
