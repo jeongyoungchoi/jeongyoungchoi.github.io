@@ -15,20 +15,29 @@
         <h2>연락처</h2>
 
         <div class="biz-card-wrap">
-            <div class="biz-card">
-                <div class="biz-top">
-                    <h3 class="biz-name" id="work-contact"><span class="biz-name-main">최정영</span><span class="biz-role">보조연구원</span></h3>
-                    <img class="biz-logo" src="/assets/images/icons/ethz_logo_long.svg" alt="ETH Zurich">
+            <div class="biz-flip">
+                <div class="biz-face biz-face-front">
+                    <div class="biz-card">
+                        <div class="biz-top">
+                            <h3 class="biz-name" id="work-contact"><span class="biz-name-main">최정영</span><span class="biz-role">보조연구원</span></h3>
+                            <img class="biz-logo" src="/assets/images/icons/ethz_logo_long.svg" alt="ETH Zurich">
+                        </div>
+                        <div>
+                            <p class="biz-address">
+                                취리히 연방 공과대학교 전기전자공학 및 정보기술부 (D-ITET)
+                                <span class="biz-address-alt">ETZ H 63, Gloriastrasse 35, 8092 Zurich, Switzerland</span>
+                            </p>
+                            <ul class="biz-contact">
+                                <li><span class="biz-label">Mobile</span>-</li>
+                                <li><span class="biz-label">E-mail</span><a href="mailto:jechoi@ethz.ch">jechoi@ethz.ch</a></li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <p class="biz-address">
-                        취리히 연방 공과대학교 전기전자공학 및 정보기술부 (D-ITET)
-                        <span class="biz-address-alt">ETZ H 63, Gloriastrasse 35, 8092 Zurich, Switzerland</span>
-                    </p>
-                    <ul class="biz-contact">
-                        <li><span class="biz-label">Mobile</span>-</li>
-                        <li><span class="biz-label">E-mail</span><a href="mailto:jechoi@ethz.ch">jechoi@ethz.ch</a></li>
-                    </ul>
+                <div class="biz-face biz-face-back" aria-hidden="true">
+                    <div class="biz-card biz-card-back">
+                        <!-- Back side of the card: put its content here. -->
+                    </div>
                 </div>
             </div>
         </div>
@@ -37,6 +46,11 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 연락처 저장
             </a>
+            <!-- Flip button: remove `hidden` to show it once the back side is designed. -->
+            <button class="biz-btn biz-flip-btn" type="button" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                카드 뒤집기
+            </button>
         </div>
 
         <h2>SNS</h2>

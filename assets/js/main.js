@@ -110,4 +110,22 @@ document.addEventListener("DOMContentLoaded", function () {
     // Cards rendered dynamically by render.js call Reveal.watch() themselves
     // once they're injected.
     window.Reveal.watch(document.querySelectorAll(".biz-card"));
+
+    // --- Contact card flip (front <-> back) ---
+    // The button is hidden in the HTML until the back side is designed.
+    // To turn it on: remove the `hidden` attribute from .biz-flip-btn in
+    // en/contact.html and ko/contact.html, and put the back-side content
+    // inside .biz-card-back in the same files.
+    document.querySelectorAll(".biz-flip-btn").forEach(function (btn) {
+        var wrap = btn.closest("main").querySelector(".biz-card-wrap");
+        if (!wrap) return;
+        var front = wrap.querySelector(".biz-face-front");
+        var back = wrap.querySelector(".biz-face-back");
+        btn.addEventListener("click", function () {
+            var flipped = wrap.classList.toggle("is-flipped");
+            btn.setAttribute("aria-pressed", flipped ? "true" : "false");
+            if (front) front.setAttribute("aria-hidden", flipped ? "true" : "false");
+            if (back) back.setAttribute("aria-hidden", flipped ? "false" : "true");
+        });
+    });
 });

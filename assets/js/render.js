@@ -116,11 +116,15 @@
             content.appendChild(el("p", null, item.detail[lang]));
         }
 
+        if (item.keywords && item.keywords.length) {
+            var kwLabel = lang === "ko" ? "키워드" : "Keywords";
+            content.appendChild(el("p", "publication-keywords",
+                "<span>" + kwLabel + ":</span> " + item.keywords.join(", ")
+            ));
+        }
+
         var tags = el("div", "publication-tags-container");
         tags.appendChild(el("div", "publication-tag", typeLabel(item.type)));
-        (item.keywords || []).forEach(function (keyword) {
-            tags.appendChild(el("div", "publication-tag", keyword));
-        });
         if (item.pdf) {
             var pdfLink = el("a", "download-pdf", '<img src="/assets/images/icons/PDF_icon.svg" alt="PDF logo"/>');
             pdfLink.href = item.pdf;
