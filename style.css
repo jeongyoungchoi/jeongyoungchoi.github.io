@@ -765,13 +765,13 @@ footer .socials img {
     gap: 1.2em;
 }
 
-/* Name with the title set smaller beside it, sharing a baseline */
+/* Name, with the title set smaller on the line below */
 .biz-name {
     margin: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.6em;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 0.3em;
     font-size: 1em;
     font-weight: 600;
     line-height: 1.2;
