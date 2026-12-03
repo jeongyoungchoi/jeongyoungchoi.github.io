@@ -13,7 +13,7 @@ html {
     --background: #0b0b0c;
     --foreground: #ececee;
     --accent: #5b9be0;
-    --accent-2: #5b9be0;
+    --accent-2: #8fc4f2;  /* lighter end of the accent gradient, like light mode */
     --accent-soft: rgba(91, 155, 224, 0.12);
     --card-bg: #151517;
     --card-border: rgba(255, 255, 255, 0.08);
@@ -881,4 +881,13 @@ a.biz-btn:hover {
 
     .education-card-main-logo img,
     .experience-card-main-logo img { width: 56px; }
+}
+
+/* 3D perovskite on the home page (assets/js/perovskite.js) */
+.hero-perovskite {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
 }
