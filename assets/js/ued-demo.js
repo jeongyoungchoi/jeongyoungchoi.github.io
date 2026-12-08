@@ -70,7 +70,7 @@ const STYLE = {
 const STRINGS = {
     en: {
         figure: "Ultrafast electron diffraction setup: a pump laser pulse and an electron bunch converge on a sample on a TEM grid; the diffracted electrons hit a detector.",
-        detector: "Detector", sample: "Sample", grid: "on TEM grid",
+        detector: "Detector", sample: "Sample", grid: "TEM grid",
         pump: "Pump laser", probe: "Electron probe",
         photons: "Pump photons", electrons: "Probe electrons",
         play: "Play delay scan", pause: "Pause delay scan",
@@ -78,7 +78,7 @@ const STRINGS = {
     },
     ko: {
         figure: "초고속 전자 회절 장치: 펌프 레이저 펄스와 전자 묶음이 TEM 그리드 위의 시료에 모이고, 회절된 전자가 검출기에 도달합니다.",
-        detector: "검출기", sample: "시료", grid: "TEM 그리드 위",
+        detector: "검출기", sample: "시료", grid: "TEM 그리드",
         pump: "펌프 레이저", probe: "전자 프로브",
         photons: "펌프 광자", electrons: "프로브 전자",
         play: "지연 시간 스캔 재생", pause: "지연 시간 스캔 일시정지",
