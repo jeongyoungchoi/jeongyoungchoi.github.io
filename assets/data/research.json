@@ -6,6 +6,7 @@
         "year": 2025,
         "keywords": ["Perovskite","UED"],
         "type": "Dissertation",
+        "projects": ["ued"],
         "detail": {
             "en": "Master's Thesis, <em>ETH Zürich</em>, 2025.",
             "ko": "석사 논문, 취리히 연방 공과대학교, 2025."

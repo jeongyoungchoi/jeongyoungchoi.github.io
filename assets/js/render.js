@@ -328,7 +328,9 @@
             }
         }
 
-        if (pubContainer || featuredContainer) {
+        var projectContainers = document.querySelectorAll("[data-project-publications]");
+
+        if (pubContainer || featuredContainer || projectContainers.length) {
             var authors = await fetchJSON("authors.json");
             var research = await fetchJSON("research.json");
             if (pubContainer) {
@@ -340,6 +342,17 @@
                 renderPublications(featuredContainer, research, authors, true);
                 if (window.Reveal) window.Reveal.watch(featuredContainer.querySelectorAll(".publication-card"));
             }
+            // Project pages list the publications whose "projects" includes their key.
+            Array.prototype.forEach.call(projectContainers, function (container) {
+                var key = container.dataset.projectPublications;
+                research.forEach(function (item) {
+                    if (!item.projects || item.projects.indexOf(key) === -1) return;
+                    var card = publicationCard(item, authors);
+                    card._item = item;
+                    container.appendChild(card);
+                });
+                if (window.Reveal) window.Reveal.watch(container.querySelectorAll(".publication-card"));
+            });
         }
     }
 
