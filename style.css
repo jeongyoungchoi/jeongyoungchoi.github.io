@@ -420,9 +420,164 @@ footer .socials img {
 }
 
 /* =========================================================
-   Education / Experience cards
+   Education: Chrome-style tabs over stacked panels (render.js)
+   Tabs share one baseline side by side like browser tabs: rounded top
+   corners, concave "flares" at the bottom corners, and the active tab
+   in front, merging into the panel below. Inactive tabs sit behind,
+   shaded by data-depth. All panels share one grid cell; only the
+   active one shows its content.
    ========================================================= */
-.education-container,
+.education-container {
+    --tab-h: 2.3rem;
+    --tab-r: 0.6rem;          /* top corner radius and flare size */
+    position: relative;
+    display: grid;
+    padding-top: var(--tab-h);
+    transition: opacity var(--med), transform 320ms var(--spring);
+}
+
+.js-reveal.education-container { opacity: 0; transform: translateY(14px); }
+.education-container.is-visible { opacity: 1; transform: none; }
+
+.edu-folder,
+.edu-tab { --folder-bg: var(--card-bg); }
+
+.edu-tab[data-depth="1"] { --folder-bg: color-mix(in srgb, var(--card-bg) 70%, var(--background)); }
+.edu-tab[data-depth="2"] { --folder-bg: color-mix(in srgb, var(--card-bg) 45%, var(--background)); }
+.edu-tab[data-depth="3"] { --folder-bg: color-mix(in srgb, var(--card-bg) 25%, var(--background)); }
+
+.edu-folder {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: calc(var(--count) - var(--depth, 0));
+    background: var(--folder-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.1rem;
+}
+
+.edu-folder.is-active { box-shadow: 0 18px 26px -20px var(--shadow); }
+
+/* Panels behind are fully covered; hide their text so it never shows
+   through mid-transition. */
+.edu-folder .education-card-main { transition: opacity var(--med); }
+.edu-folder:not(.is-active) .education-card-main { opacity: 0; }
+
+/* The tab strip sits above the panels, starting at the panel's left edge.
+   It is an inline grid of equal columns, so every tab takes the width of
+   the widest label (High School). Tabs sit edge to edge, sharing one
+   border line; only the active tab's bottom curves spill onto its
+   neighbours. */
+.edu-tabs {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: 100%;
+    height: var(--tab-h);
+    z-index: calc(var(--count) + 1);
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 0;
+    align-items: end;
+    padding: 0;
+}
+
+.edu-tab {
+    position: relative;
+    min-width: 0;
+    height: var(--tab-h);
+    margin: 0;
+    z-index: calc(var(--count) - var(--depth, 0));
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-sub);
+    background: var(--folder-bg);
+    /* same outline as the panel, open at the bottom */
+    border: 1px solid var(--card-border);
+    border-bottom: none;
+    border-radius: var(--tab-r) var(--tab-r) 0 0;
+    cursor: pointer;
+    transition: height var(--fast), background-color var(--med), color var(--fast);
+}
+
+
+/* The first tab sits flush with the panel's left edge, so the panel's
+   top-left corner is square and the tab's side runs straight down. */
+.edu-folder { border-top-left-radius: 0; }
+
+.edu-tab + .edu-tab { margin-left: -1px; }
+
+.edu-tab-label {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Chrome-style flares on the active tab: a square outside each bottom
+   corner, filled with the tab colour except for a quarter circle, with a
+   1px ring in the border colour. The ring starts on the tab's side border
+   and ends on the panel's top border, so tab, curve and panel outline
+   form one continuous line. */
+.edu-tab::before,
+.edu-tab::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: var(--tab-r);
+    height: var(--tab-r);
+    pointer-events: none;
+    display: none;
+}
+
+.edu-tab.is-active::before,
+.edu-tab.is-active::after { display: block; }
+
+.edu-tab:first-child::before { display: none; }
+
+.edu-tab::before {
+    right: 100%;
+    background:
+        radial-gradient(circle at 0 0, transparent calc(var(--tab-r) - 1px), var(--card-border) calc(var(--tab-r) - 1px), var(--card-border) var(--tab-r), transparent var(--tab-r)),
+        radial-gradient(circle at 0 0, transparent calc(var(--tab-r) - 1px), var(--folder-bg) calc(var(--tab-r) - 1px));
+}
+
+.edu-tab::after {
+    left: 100%;
+    background:
+        radial-gradient(circle at 100% 0, transparent calc(var(--tab-r) - 1px), var(--card-border) calc(var(--tab-r) - 1px), var(--card-border) var(--tab-r), transparent var(--tab-r)),
+        radial-gradient(circle at 100% 0, transparent calc(var(--tab-r) - 1px), var(--folder-bg) calc(var(--tab-r) - 1px));
+}
+
+.edu-tab:not(.is-active):hover {
+    color: var(--text-main);
+    --folder-bg: var(--card-hover);
+}
+
+/* Active tab: same top edge as the others, in front of every other tab,
+   and 1px taller than the strip so it covers the panel's top border and reads as one
+   shape with the panel. */
+.edu-tab.is-active {
+    height: calc(var(--tab-h) + 1px);
+    margin-bottom: -1px;
+    padding-bottom: 1px;  /* keeps the label level with the other tabs */
+    z-index: calc(var(--count) + 1);
+    color: var(--accent);
+    cursor: default;
+}
+
+.edu-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* =========================================================
+   Experience cards
+   ========================================================= */
 .experience-container {
     display: flex;
     flex-direction: column;
@@ -430,7 +585,6 @@ footer .socials img {
     justify-content: center;
 }
 
-.education-card,
 .experience-card {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -443,13 +597,10 @@ footer .socials img {
         background-color var(--fast), box-shadow var(--fast), border-color var(--fast);
 }
 
-.js-reveal.education-card,
 .js-reveal.experience-card { opacity: 0; transform: translateY(14px) scale(0.98); }
 
-.education-card.is-visible,
 .experience-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
 
-.education-card:hover,
 .experience-card:hover {
     background: var(--card-hover);
     border-color: var(--accent);
@@ -478,6 +629,30 @@ footer .socials img {
     align-self: center;
     border-radius: var(--radius-sm);
 }
+
+/* Official horizontal wordmarks (ETH, UTwente): a wider box so the long
+   logos stay legible; tall ones are capped in height. They are black on
+   transparent, so dark mode flips them to white. */
+.education-card-main-logo.is-wordmark,
+.experience-card-main-logo.is-wordmark {
+    flex: none;
+    width: 11rem;
+}
+
+.education-card-main-logo.is-wordmark img,
+.experience-card-main-logo.is-wordmark img {
+    display: block;
+    width: 100%;
+    max-height: 1.6rem;
+    object-fit: contain;
+    object-position: left center;
+    border-radius: 0;
+}
+
+:root:not(.light-mode) .is-wordmark img { filter: invert(1); }
+
+.education-card-main p,
+.experience-card-main p { flex: 1 1 12rem; }
 
 .experience-card-details {
     display: flex;
@@ -884,6 +1059,15 @@ button.biz-btn:hover {
 
     .education-card-main-logo img,
     .experience-card-main-logo img { width: 56px; }
+
+    /* Let the text drop below a wide logo instead of squeezing beside it */
+    .education-card-main,
+    .experience-card-main { flex-wrap: wrap; }
+
+    .education-card-main-logo.is-wordmark,
+    .experience-card-main-logo.is-wordmark { width: 9rem; }
+
+    .edu-tab { font-size: 0.8rem; padding: 0 0.8rem; }
 }
 
 /* 3D perovskite on the home page (assets/js/perovskite-cube.js) */

@@ -4,14 +4,16 @@
       "en": "ETH Zürich",
       "ko": "취리히 연방 공과대학교"
     },
-    "image": "ethz_logo.jpg"
+    "image": "ethz_logo.svg",
+    "wordmark": true
   },
   "utwente": {
     "name": {
       "en": "University of Twente",
       "ko": "트벤테 대학교"
     },
-    "image": "utwente_logo.jpg"
+    "image": "utwente_logo.svg",
+    "wordmark": true
   },
   "hshs": {
     "name": {
