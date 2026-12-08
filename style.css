@@ -886,7 +886,7 @@ button.biz-btn:hover {
     .experience-card-main-logo img { width: 56px; }
 }
 
-/* 3D perovskite on the home page (assets/js/perovskite.js) */
+/* 3D perovskite on the home page (assets/js/perovskite-cube.js) */
 .hero-perovskite {
     display: block;
     width: 100%;
