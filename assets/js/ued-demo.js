@@ -89,7 +89,6 @@ const T = STRINGS[(document.documentElement.lang || "en").slice(0, 2)] || STRING
 
 // ---------- styles (page layout + the demo itself) ----------
 const CSS = `
-main.ued-page { max-width: 1100px; }
 .ued-intro { color: var(--text-sub); max-width: 760px; }
 .ued-card {
     background: var(--card-bg);
