@@ -479,7 +479,6 @@ footer .socials img {
     border-radius: var(--radius-sm);
 }
 
-.education-card-details,
 .experience-card-details {
     display: flex;
     flex-direction: column;
@@ -894,32 +893,4 @@ button.biz-btn:hover {
     max-width: 520px;
     aspect-ratio: 1 / 1;
     margin: 0 auto;
-}
-
-/* Thesis line on the About page education cards: an oval label like the
-   Research page tags, then the title under a translucent highlighter. */
-.education-thesis {
-    line-height: 1.9;
-}
-
-.thesis-tag {
-    display: inline-block;
-    background: var(--tag-grad);
-    color: #fff;
-    padding: 0.35rem 0.9rem;
-    margin-right: 0.4rem;
-    font-weight: 700;
-    font-size: 0.8rem;
-    line-height: 1.4;
-    border-radius: 2rem;
-    vertical-align: 0.05em;
-}
-
-.thesis-title {
-    background: var(--highlight);
-    color: var(--text-main);
-    padding: 0.1em 0.25em;
-    border-radius: 0.25em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
 }

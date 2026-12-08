@@ -38,19 +38,6 @@
                 degree + field
             ));
             card.appendChild(main);
-
-            var details = el("div", "education-card-details");
-            if (entry.details && entry.details[lang]) {
-                details.appendChild(el("p", null, entry.details[lang]));
-            }
-            if (entry.thesis) {
-                var label = lang === "ko" ? "학위논문" : "Thesis";
-                details.appendChild(el("p", "education-thesis",
-                    '<span class="thesis-tag">' + label + '</span> ' +
-                    '<span class="thesis-title">' + entry.thesis + '</span>'
-                ));
-            }
-            card.appendChild(details);
             container.appendChild(card);
         });
     }
