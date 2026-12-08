@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeong Young Choi | Ultrafast electron diffraction</title>
+    <meta name="description" content="Interactive ultrafast electron diffraction (UED) pump-probe demo: octahedral tilting in a lead halide perovskite">
+    <meta name="robots" content="noimageindex">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/assets/js/layout.js"></script>
+    <script type="module" src="/assets/js/ued-demo.js"></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="ued-page">
+        <h2>Ultrafast electron diffraction</h2>
+        <p class="ued-intro">
+            A pump laser pulse excites the sample, and an electron bunch arriving a set delay later
+            diffracts off it. Scan the delay to watch the octahedral tilt of a lead halide perovskite
+            relax after excitation, and the tilt-related diffraction rings fade with it.
+        </p>
+        <div class="ued-card"><ued-demo></ued-demo></div>
+    </main>
+    <site-footer></site-footer>
+    <script src="/assets/js/main.js" defer></script>
+</body>
+</html>
