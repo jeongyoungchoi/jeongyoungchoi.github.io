@@ -1,8 +1,8 @@
-// <ued-demo> : interactive ultrafast electron diffraction (UED) pump-probe schematic.
+// <ued-viewer> : interactive ultrafast electron diffraction (UED) pump-probe schematic.
 //
 // Usage (no build step; Three.js comes from a CDN):
-//   <script type="module" src="/assets/js/ued-demo.js"></script>
-//   <main class="ued-page"> ... <div class="ued-card"><ued-demo></ued-demo></div> </main>
+//   <script type="module" src="/assets/js/ued.js"></script>
+//   <main class="ued-page"> ... <div class="ued-card"><ued-viewer></ued-viewer></div> </main>
 //
 // Shared by /en/projects/ued.html and /ko/projects/ued.html: all styles and the
 // in-figure text live here; labels follow <html lang> (en or ko).
@@ -20,7 +20,7 @@
 import * as THREE from "https://esm.sh/three@0.170.0";
 import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
 
-// ---------- physics of the demo ----------
+// ---------- physics of the viewer ----------
 const T_MIN = -3, T_MAX = 5;
 const TILT_MAX = 12;                 // degrees, as in the reference figures
 const tiltAt = (t) => (t <= 0 ? TILT_MAX : Math.max(0, TILT_MAX * (1 - t / T_MAX)));
@@ -87,7 +87,7 @@ const STRINGS = {
 };
 const T = STRINGS[(document.documentElement.lang || "en").slice(0, 2)] || STRINGS.en;
 
-// ---------- styles (page layout + the demo itself) ----------
+// ---------- styles (page layout + the viewer itself) ----------
 const CSS = `
 .ued-intro { color: var(--text-sub); max-width: 760px; }
 .ued-card {
@@ -98,7 +98,7 @@ const CSS = `
     padding: clamp(0.75rem, 2vw, 1.5rem);
     margin-top: 1.5rem;
 }
-ued-demo { display: block; }
+ued-viewer { display: block; }
 .ued-scene { position: relative; width: 100%; aspect-ratio: 1200 / 678; }
 .ued-scene > svg, .ued-scene > .ued-rays { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
 .ued-inset {
@@ -175,7 +175,11 @@ function beamSVG(a, b, color, core, wGlow, wCore, opGlow, opCore) {
         `<path d="M ${pt(a)} L ${pt(b)}" stroke="${core}" stroke-width="${wCore}" stroke-opacity="${opCore}" stroke-linecap="round"/>`;
 }
 
-function temGridSVG() {
+// TEM grid geometry, in the grid's local frame (centre at 0,0): the mesh
+// bars inside the window and the rim as an annulus, so the open squares
+// stay see-through. Shared by the drawing and by the ray mask below.
+const GRID_BACK = [1.3, -0.7];          // offset of the rim's back face
+function gridBars() {
     const bars = [];
     const pitch = 9.5, bar = 1.7, k = Math.ceil(GRID_IN / pitch) + 1;
     for (let i = -k; i <= k; i++) {
@@ -183,13 +187,30 @@ function temGridSVG() {
         bars.push(`<rect x="${f(c - bar / 2)}" y="${-GRID_IN}" width="${bar}" height="${2 * GRID_IN}"/>`);
         bars.push(`<rect x="${-GRID_IN}" y="${f(c - bar / 2)}" width="${2 * GRID_IN}" height="${bar}"/>`);
     }
+    return bars.join("");
+}
+function gridRing(x, y) {
     const ro = GRID_R, ri = GRID_IN;
-    // back face of the rim only (an annulus), so the open squares stay see-through
-    const ring = (x, y) => `M ${x + ro} ${y} A ${ro} ${ro} 0 1 0 ${x - ro} ${y} A ${ro} ${ro} 0 1 0 ${x + ro} ${y} Z ` +
+    return `M ${x + ro} ${y} A ${ro} ${ro} 0 1 0 ${x - ro} ${y} A ${ro} ${ro} 0 1 0 ${x + ro} ${y} Z ` +
         `M ${x + ri} ${y} A ${ri} ${ri} 0 1 1 ${x - ri} ${y} A ${ri} ${ri} 0 1 1 ${x + ri} ${y} Z`;
-    return `<path d="${ring(1.3, -0.7)}" fill="url(#ued-cu-side)" fill-rule="evenodd"/>` +
-        `<g clip-path="url(#ued-gridwin)" fill="#C47A45" stroke="#6E3517" stroke-width="0.5">${bars.join("")}</g>` +
-        `<path d="M ${ro} 0 A ${ro} ${ro} 0 1 0 ${-ro} 0 A ${ro} ${ro} 0 1 0 ${ro} 0 Z M ${ri} 0 A ${ri} ${ri} 0 1 1 ${-ri} 0 A ${ri} ${ri} 0 1 1 ${ri} 0 Z" fill="url(#ued-cu)" fill-rule="evenodd" stroke="#202326" stroke-width="1.3"/>` +
+}
+
+// Mask shapes for the outgoing rays: they leave the sample behind the grid,
+// so they are hidden only where copper (bars, rim) is in front of them and
+// show through the open squares. Black = hidden.
+function gridOccluderSVG() {
+    return `<g transform="translate(${pt(G)})" fill="#000">` +
+        `<path d="${gridRing(GRID_BACK[0], GRID_BACK[1])}" fill-rule="evenodd"/>` +
+        `<path d="${gridRing(0, 0)}" fill-rule="evenodd" stroke="#000" stroke-width="1.3"/>` +
+        `<g clip-path="url(#ued-gridwin)" stroke="#000" stroke-width="0.5">${gridBars()}</g>` +
+        `</g>`;
+}
+
+function temGridSVG() {
+    const ro = GRID_R, ri = GRID_IN;
+    return `<path d="${gridRing(GRID_BACK[0], GRID_BACK[1])}" fill="url(#ued-cu-side)" fill-rule="evenodd"/>` +
+        `<g clip-path="url(#ued-gridwin)" fill="#C47A45" stroke="#6E3517" stroke-width="0.5">${gridBars()}</g>` +
+        `<path d="${gridRing(0, 0)}" fill="url(#ued-cu)" fill-rule="evenodd" stroke="#202326" stroke-width="1.3"/>` +
         `<circle r="${ro - 2}" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="0.9"/>` +
         `<circle r="${ri}" fill="none" stroke="#202326" stroke-width="0.9"/>`;
 }
@@ -275,13 +296,13 @@ function diffractionMaps() {
 }
 
 // ---------- the element ----------
-class UedDemo extends HTMLElement {
+class UedViewer extends HTMLElement {
     connectedCallback() {
         if (this._started) return;
         this._started = true;
-        if (!document.getElementById("ued-demo-css")) {
+        if (!document.getElementById("ued-css")) {
             const style = document.createElement("style");
-            style.id = "ued-demo-css";
+            style.id = "ued-css";
             style.textContent = CSS;
             document.head.appendChild(style);
         }
@@ -345,7 +366,7 @@ class UedDemo extends HTMLElement {
   <div class="ued-detector" style="${detStyle}"><canvas width="${DIFF_PX}" height="${DIFF_PX}"></canvas></div>
   <svg class="ued-rays" viewBox="0 ${Y0} ${W} ${H - Y0}" aria-hidden="true">
     <mask id="ued-raymask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
-      <rect width="${W}" height="${H}" fill="#fff"/><circle cx="${G[0]}" cy="${G[1]}" r="${GRID_R + 1}" fill="#000"/>
+      <rect width="${W}" height="${H}" fill="#fff"/>${gridOccluderSVG()}
     </mask>
     <g mask="url(#ued-raymask)">${coneSVG()}${beamSVG(G, D, "#3FE6C6", "#BFFFF2", 8, 2, 0.45, 0.9)}</g>
   </svg>
@@ -580,4 +601,4 @@ class UedDemo extends HTMLElement {
 // lattice (a, b, c) -> Three.js (x, y-up, z): c is drawn vertical
 function toThree([a, b, c]) { return [a, c, -b]; }
 
-if (!customElements.get("ued-demo")) customElements.define("ued-demo", UedDemo);
+if (!customElements.get("ued-viewer")) customElements.define("ued-viewer", UedViewer);
