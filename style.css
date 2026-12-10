@@ -415,7 +415,6 @@ footer .socials img {
 }
 
 .profile-pic:hover {
-    transform: scale(1.03) rotate(-1deg);
     box-shadow: 0 14px 30px -12px var(--glow-1);
 }
 
