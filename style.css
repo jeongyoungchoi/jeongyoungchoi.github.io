@@ -414,10 +414,6 @@ footer .socials img {
     transition: transform 320ms var(--spring), box-shadow var(--fast);
 }
 
-.profile-pic:hover {
-    box-shadow: 0 14px 30px -12px var(--glow-1);
-}
-
 /* =========================================================
    Education: Chrome-style tabs over stacked panels (render.js)
    Tabs share one baseline side by side like browser tabs: rounded top
