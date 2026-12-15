@@ -1,8 +1,4 @@
 User-agent: *
-Disallow: /assets/images/
-Disallow: /assets/data/research/images/
+Allow: /
 
-User-agent: Googlebot-Image
-Disallow: /
-
-sitemap: https://jeongyoungchoi.github.io/sitemap.xml
+Sitemap: https://jeongyoungchoi.github.io/sitemap.xml

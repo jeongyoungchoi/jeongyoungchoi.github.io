@@ -10,8 +10,7 @@
         "detail": {
             "en": "Master's Thesis, <em>ETH Zürich</em>, 2025.",
             "ko": "석사 논문, 취리히 연방 공과대학교, 2025."
-        },
-        "thumbnail": "/assets/data/research/images/msc_thesis.png"
+        }
     },
     {
         "index": 1,
@@ -27,7 +26,6 @@
         "keywords": ["ML"],
         "url": "https://doi.org/10.1109/LSENS.2024.3418193",
         "pdf": "https://ieeexplore.ieee.org/ielx8/7782634/10553221/10569028.pdf",
-        "thumbnail": "/assets/data/research/images/publication-1.png",
         "featured": true
     },
     {
@@ -42,7 +40,6 @@
         "detail": {
             "en": "Bachelor's Thesis, <em>University of Twente</em>, 2023.",
             "ko": "학사 학위논문, 트벤테 대학교, 2023."
-        },
-        "thumbnail": "/assets/data/research/images/bsc_thesis.png"
+        }
     }
 ]
